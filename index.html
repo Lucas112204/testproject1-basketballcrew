@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏀 Court Crew — Basketball Game Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ================================================================= -->
+    <!-- Header (dynamic — changes based on auth state) -->
+    <!-- ================================================================= -->
+    <header class="header" id="appHeader">
+        <div class="container header-inner">
+            <a href="#/" class="logo" id="homeLink">🏀 <span>Court Crew</span></a>
+            <nav class="nav" id="mainNav">
+                <a href="#/" class="nav-btn" data-nav="home">Home</a>
+                <a href="#/dashboard" class="nav-btn" data-nav="dashboard">Games</a>
+                <a href="#/players" class="nav-btn" data-nav="players">Players</a>
+                <a href="#/stats" class="nav-btn" data-nav="stats">Stats</a>
+                <a href="#/admin" class="nav-btn nav-btn-admin" data-nav="admin" hidden>Admin</a>
+            </nav>
+            <div class="header-user" id="headerUser">
+                <a href="#/login" class="btn btn-sm" id="headerLoginBtn">Login</a>
+                <!-- When logged in, filled by JS -->
+            </div>
+        </div>
+    </header>
+
+    <!-- ================================================================= -->
+    <!-- Page: Home (public) -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-home">
+        <div class="home-hero">
+            <h1 class="home-title">🏀 Pickup Basketball,<br><span class="text-orange">Organized.</span></h1>
+            <p class="home-sub">Create games, track payments, keep score — all in one place.<br>No more WhatsApp chaos for your weekly runs.</p>
+            <div class="home-actions">
+                <a href="#/dashboard" class="btn btn-primary btn-lg" id="homeCta">View Upcoming Games</a>
+                <a href="#/register" class="btn btn-lg">Create Your Profile</a>
+            </div>
+        </div>
+
+        <div class="home-games" id="homeGames">
+            <h2 class="section-title">Upcoming Games</h2>
+            <div class="games-list" id="homeGamesList">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Login -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-login" hidden>
+        <div class="auth-box">
+            <h2 class="auth-title">Welcome Back</h2>
+            <p class="auth-sub">Login to join games and manage your profile.</p>
+            <form id="loginForm" class="auth-form">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required placeholder="you@example.com" autocomplete="email">
+
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="Your password" autocomplete="current-password" minlength="6">
+
+                <p class="auth-error" id="loginError" hidden></p>
+                <button type="submit" class="btn btn-primary btn-full" id="loginSubmit">Login</button>
+            </form>
+            <p class="auth-switch">Don't have an account? <a href="#/register">Register here</a></p>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Register -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-register" hidden>
+        <div class="auth-box">
+            <h2 class="auth-title">Join the Crew</h2>
+            <p class="auth-sub">Create your account to start playing.</p>
+            <form id="registerForm" class="auth-form">
+                <label>Name <span class="required">*</span></label>
+                <input type="text" id="regName" required placeholder="Your full name" autocomplete="name">
+
+                <label>Email <span class="required">*</span></label>
+                <input type="email" id="regEmail" required placeholder="you@example.com" autocomplete="email">
+
+                <label>Password <span class="required">*</span></label>
+                <input type="password" id="regPassword" required placeholder="Min 6 characters" autocomplete="new-password" minlength="6">
+
+                <label>Confirm Password <span class="required">*</span></label>
+                <input type="password" id="regPasswordConfirm" required placeholder="Repeat your password" autocomplete="new-password" minlength="6">
+
+                <p class="auth-error" id="regError" hidden></p>
+                <p class="auth-success" id="regSuccess" hidden></p>
+                <button type="submit" class="btn btn-primary btn-full" id="regSubmit">Create Account</button>
+            </form>
+            <p class="auth-switch">Already have an account? <a href="#/login">Login here</a></p>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Dashboard (Games / Players / Stats tabs) -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-dashboard" hidden>
+        <!-- Sub-nav tabs -->
+        <nav class="tab-nav" id="dashTabs">
+            <button class="tab-btn active" data-dtab="games">Upcoming Games</button>
+            <button class="tab-btn" data-dtab="players">Players</button>
+            <button class="tab-btn" data-dtab="stats">Stats</button>
+        </nav>
+
+        <!-- Games tab -->
+        <section class="dtab-content active" id="dtab-games">
+            <div class="section-header">
+                <h2>Upcoming Games</h2>
+                <button class="btn btn-primary" id="createGameBtn">+ New Game</button>
+            </div>
+            <div class="games-list" id="gamesList">
+                <p class="empty-state">Loading games...</p>
+            </div>
+            <h3 class="sub-heading">Past Games</h3>
+            <div class="games-list" id="pastGamesList">
+                <p class="empty-state">No past games yet.</p>
+            </div>
+        </section>
+
+        <!-- Players tab -->
+        <section class="dtab-content" id="dtab-players" hidden>
+            <div class="section-header">
+                <h2>Players</h2>
+            </div>
+            <div class="players-grid" id="playersGrid">
+                <p class="empty-state">Loading players...</p>
+            </div>
+        </section>
+
+        <!-- Stats tab -->
+        <section class="dtab-content" id="dtab-stats" hidden>
+            <div class="section-header"><h2>Season Stats</h2></div>
+            <div class="stats-table-wrap" id="statsTable">
+                <p class="empty-state">Stats will show here once games are recorded.</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: My Profile -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-profile" hidden>
+        <div class="profile-layout" id="profileContent">
+            <!-- Filled by JS -->
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Public Player Profile -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-player" hidden>
+        <div class="profile-layout" id="playerProfileContent">
+            <!-- Filled by JS -->
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Admin Dashboard -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-admin" hidden>
+        <div class="section-header">
+            <h2>🛡️ Admin Dashboard</h2>
+        </div>
+        <nav class="tab-nav" id="adminTabs">
+            <button class="tab-btn active" data-atab="a-players">Players</button>
+            <button class="tab-btn" data-atab="a-games">Games</button>
+            <button class="tab-btn" data-atab="a-venues">Venues</button>
+        </nav>
+
+        <section class="dtab-content active" id="atab-a-players">
+            <div class="admin-toolbar">
+                <input type="text" id="adminPlayerSearch" placeholder="Search players..." class="admin-search">
+            </div>
+            <div class="admin-table-wrap" id="adminPlayersTable">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </section>
+
+        <section class="dtab-content" id="atab-a-games" hidden>
+            <div class="admin-table-wrap" id="adminGamesTable">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </section>
+
+        <section class="dtab-content" id="atab-a-venues" hidden>
+            <button class="btn btn-primary" id="addVenueBtn" style="margin-bottom:16px">+ Add Venue</button>
+            <div class="admin-table-wrap" id="adminVenuesTable">
+                <p class="empty-state">Loading...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Players List (public) -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-players" hidden>
+        <div class="section-header"><h2>Players</h2></div>
+        <div class="players-grid" id="playersGridPublic">
+            <p class="empty-state">Loading players...</p>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Page: Stats (public) -->
+    <!-- ================================================================= -->
+    <main class="main container page" id="page-stats" hidden>
+        <div class="section-header"><h2>Season Stats</h2></div>
+        <div class="stats-table-wrap" id="statsTablePublic">
+            <p class="empty-state">Stats will show here once games are recorded.</p>
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- Modal: Create / Edit Game -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="gameModal" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="gameModalTitle">Create Game</h3>
+                <button class="modal-close" id="closeGameModal">&times;</button>
+            </div>
+            <form id="gameForm" class="modal-form">
+                <input type="hidden" id="editGameId">
+
+                <label>Venue <span class="required">*</span></label>
+                <select id="gameVenue" required>
+                    <option value="">Select venue...</option>
+                </select>
+                <div class="venue-preview" id="venuePreview" hidden>
+                    <span class="venue-preview-name" id="venuePreviewName"></span>
+                    <a class="venue-preview-link" id="venuePreviewLink" href="#" target="_blank">Book Court ↗</a>
+                </div>
+
+                <label>Date <span class="required">*</span></label>
+                <input type="date" id="gameDate" required>
+
+                <label>Time</label>
+                <input type="time" id="gameTime" value="20:00">
+
+                <label>Total Court Fee (RM)</label>
+                <input type="number" id="gameTotalFee" value="0" min="0" step="0.5">
+
+                <label>Payer <span class="required">*</span> (person who pays first)</label>
+                <select id="gamePayer" required></select>
+
+                <p class="cost-preview" id="costPreview" hidden>
+                    💰 <strong>RM <span id="costPreviewAmount">0</span></strong> per person
+                    (<span id="costPreviewCount">0</span> players)
+                </p>
+
+                <button type="submit" class="btn btn-primary btn-full" id="gameFormSubmit">Create Game</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- Modal: Game Detail -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="detailModal" hidden>
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h3 id="detailTitle">Game Detail</h3>
+                <button class="modal-close" id="closeDetailModal">&times;</button>
+            </div>
+            <div class="modal-body" id="detailBody">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- Modal: Admin Edit Player -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="adminPlayerModal" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="adminPlayerModalTitle">Edit Player</h3>
+                <button class="modal-close" id="closeAdminPlayerModal">&times;</button>
+            </div>
+            <form id="adminPlayerForm" class="modal-form">
+                <input type="hidden" id="adminPlayerId">
+                <label>Name</label>
+                <input type="text" id="adminPlayerName" required>
+                <label>Phone</label>
+                <input type="tel" id="adminPlayerPhone">
+                <label>Height (cm)</label>
+                <input type="number" id="adminPlayerHeight" min="100" max="250">
+                <label>Jersey Number</label>
+                <input type="number" id="adminPlayerJersey" min="0" max="99">
+                <label>Position</label>
+                <select id="adminPlayerPosition">
+                    <option value="Any">Any</option>
+                    <option value="PG">PG — Point Guard</option>
+                    <option value="SG">SG — Shooting Guard</option>
+                    <option value="SF">SF — Small Forward</option>
+                    <option value="PF">PF — Power Forward</option>
+                    <option value="C">C — Center</option>
+                </select>
+                <label>Role</label>
+                <select id="adminPlayerRole">
+                    <option value="player">Player</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="adminPlayerActive" checked> Active
+                </label>
+                <button type="submit" class="btn btn-primary btn-full">Save Player</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- Modal: Add / Edit Venue -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="venueModal" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="venueModalTitle">Add Venue</h3>
+                <button class="modal-close" id="closeVenueModal">&times;</button>
+            </div>
+            <form id="venueForm" class="modal-form">
+                <input type="hidden" id="venueId">
+                <label>Name <span class="required">*</span></label>
+                <input type="text" id="venueName" required placeholder="Sportizza Setapak">
+                <label>Address</label>
+                <input type="text" id="venueAddress" placeholder="Setapak, Kuala Lumpur">
+                <label>Booking URL</label>
+                <input type="url" id="venueUrl" placeholder="https://...">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="venueActive" checked> Active
+                </label>
+                <button type="submit" class="btn btn-primary btn-full">Save Venue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- Modal: Confirm Action -->
+    <!-- ================================================================= -->
+    <div class="modal-overlay" id="confirmModal" hidden>
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="confirmTitle">Confirm</h3>
+                <button class="modal-close" id="closeConfirmModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage"></p>
+                <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
+                    <button class="btn" id="confirmCancel">Cancel</button>
+                    <button class="btn btn-out" id="confirmOk">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- Toast -->
+    <!-- ================================================================= -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <!-- App -->
+    <script src="app.js" defer></script>
+</body>
+</html>
